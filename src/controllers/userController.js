@@ -1,3 +1,5 @@
+const { invalidateCache } = require('../middleware');
+
 // In-memory data store (simulating a database)
 let users = [
   { id: 1, name: 'John Doe', email: 'john@example.com', role: 'admin' },
@@ -69,6 +71,7 @@ async function getUserById(req, res) {
 
 /**
  * Create new user
+ * Invalidates all user list caches
  */
 async function createUser(req, res) {
   try {
@@ -90,10 +93,15 @@ async function createUser(req, res) {
     
     users.push(newUser);
     
+    // Invalidate all user list caches (all query variations)
+    const invalidatedCount = await invalidateCache('cache:GET:/api/users:*');
+    console.log(`Cache invalidated: ${invalidatedCount} entries for user lists`);
+    
     res.status(201).json({
       success: true,
       data: newUser,
-      message: 'User created successfully'
+      message: 'User created successfully',
+      cacheInvalidated: invalidatedCount
     });
   } catch (error) {
     res.status(500).json({
@@ -105,6 +113,7 @@ async function createUser(req, res) {
 
 /**
  * Update user
+ * Invalidates specific user cache and all user list caches
  */
 async function updateUser(req, res) {
   try {
@@ -124,10 +133,21 @@ async function updateUser(req, res) {
     if (email) users[userIndex].email = email;
     if (role) users[userIndex].role = role;
     
+    // Invalidate specific user cache and all user list caches
+    const specificUserPattern = `cache:GET:/api/users/${userId}:*`;
+    const allUsersPattern = 'cache:GET:/api/users:*';
+    
+    const specificCount = await invalidateCache(specificUserPattern);
+    const listCount = await invalidateCache(allUsersPattern);
+    const totalInvalidated = specificCount + listCount;
+    
+    console.log(`Cache invalidated: ${totalInvalidated} entries (${specificCount} specific, ${listCount} lists)`);
+    
     res.json({
       success: true,
       data: users[userIndex],
-      message: 'User updated successfully'
+      message: 'User updated successfully',
+      cacheInvalidated: totalInvalidated
     });
   } catch (error) {
     res.status(500).json({
@@ -139,6 +159,7 @@ async function updateUser(req, res) {
 
 /**
  * Delete user
+ * Invalidates specific user cache and all user list caches
  */
 async function deleteUser(req, res) {
   try {
@@ -154,10 +175,21 @@ async function deleteUser(req, res) {
     
     const deletedUser = users.splice(userIndex, 1)[0];
     
+    // Invalidate specific user cache and all user list caches
+    const specificUserPattern = `cache:GET:/api/users/${userId}:*`;
+    const allUsersPattern = 'cache:GET:/api/users:*';
+    
+    const specificCount = await invalidateCache(specificUserPattern);
+    const listCount = await invalidateCache(allUsersPattern);
+    const totalInvalidated = specificCount + listCount;
+    
+    console.log(`Cache invalidated: ${totalInvalidated} entries (${specificCount} specific, ${listCount} lists)`);
+    
     res.json({
       success: true,
       data: deletedUser,
-      message: 'User deleted successfully'
+      message: 'User deleted successfully',
+      cacheInvalidated: totalInvalidated
     });
   } catch (error) {
     res.status(500).json({

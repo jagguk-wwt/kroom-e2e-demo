@@ -1,3 +1,5 @@
+const { invalidateCache } = require('../middleware');
+
 // In-memory data store (simulating a database)
 let products = [
   { id: 1, name: 'Laptop', price: 999.99, category: 'electronics', stock: 50 },
@@ -78,6 +80,7 @@ async function getProductById(req, res) {
 
 /**
  * Create new product
+ * Invalidates all product list caches
  */
 async function createProduct(req, res) {
   try {
@@ -100,10 +103,15 @@ async function createProduct(req, res) {
     
     products.push(newProduct);
     
+    // Invalidate all product list caches (all query variations)
+    const invalidatedCount = await invalidateCache('cache:GET:/api/products:*');
+    console.log(`Cache invalidated: ${invalidatedCount} entries for product lists`);
+    
     res.status(201).json({
       success: true,
       data: newProduct,
-      message: 'Product created successfully'
+      message: 'Product created successfully',
+      cacheInvalidated: invalidatedCount
     });
   } catch (error) {
     res.status(500).json({
@@ -115,6 +123,7 @@ async function createProduct(req, res) {
 
 /**
  * Update product
+ * Invalidates specific product cache and all product list caches
  */
 async function updateProduct(req, res) {
   try {
@@ -135,10 +144,21 @@ async function updateProduct(req, res) {
     if (category) products[productIndex].category = category;
     if (stock !== undefined) products[productIndex].stock = parseInt(stock);
     
+    // Invalidate specific product cache and all product list caches
+    const specificProductPattern = `cache:GET:/api/products/${productId}:*`;
+    const allProductsPattern = 'cache:GET:/api/products:*';
+    
+    const specificCount = await invalidateCache(specificProductPattern);
+    const listCount = await invalidateCache(allProductsPattern);
+    const totalInvalidated = specificCount + listCount;
+    
+    console.log(`Cache invalidated: ${totalInvalidated} entries (${specificCount} specific, ${listCount} lists)`);
+    
     res.json({
       success: true,
       data: products[productIndex],
-      message: 'Product updated successfully'
+      message: 'Product updated successfully',
+      cacheInvalidated: totalInvalidated
     });
   } catch (error) {
     res.status(500).json({
@@ -150,6 +170,7 @@ async function updateProduct(req, res) {
 
 /**
  * Delete product
+ * Invalidates specific product cache and all product list caches
  */
 async function deleteProduct(req, res) {
   try {
@@ -165,10 +186,21 @@ async function deleteProduct(req, res) {
     
     const deletedProduct = products.splice(productIndex, 1)[0];
     
+    // Invalidate specific product cache and all product list caches
+    const specificProductPattern = `cache:GET:/api/products/${productId}:*`;
+    const allProductsPattern = 'cache:GET:/api/products:*';
+    
+    const specificCount = await invalidateCache(specificProductPattern);
+    const listCount = await invalidateCache(allProductsPattern);
+    const totalInvalidated = specificCount + listCount;
+    
+    console.log(`Cache invalidated: ${totalInvalidated} entries (${specificCount} specific, ${listCount} lists)`);
+    
     res.json({
       success: true,
       data: deletedProduct,
-      message: 'Product deleted successfully'
+      message: 'Product deleted successfully',
+      cacheInvalidated: totalInvalidated
     });
   } catch (error) {
     res.status(500).json({
