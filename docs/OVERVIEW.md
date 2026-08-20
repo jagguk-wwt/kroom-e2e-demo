@@ -41,12 +41,15 @@ No dependencies are currently defined. The repository does not contain:
 ## CI/CD
 
 ### Continuous Integration
-A GitHub Actions workflow has been added to provide automated testing infrastructure. See `.github/workflows/test.yml` for details.
+GitHub Actions can be configured to provide automated testing infrastructure when tests are added to this repository.
 
-The CI workflow:
-- Triggers on push and pull request events
-- Provides a foundation for future test automation
-- Currently serves as a placeholder for when tests are added
+A recommended CI workflow would:
+- Trigger on push and pull request events
+- Validate repository structure and documentation
+- Run E2E tests when they are added
+- Provide a foundation for future test automation
+
+**Note**: GitHub Actions workflow files require the `workflow` scope to be added via a separate commit with appropriate permissions.
 
 ## Getting Started
 
@@ -63,11 +66,12 @@ This is a demonstration repository. Contributions should align with the E2E test
 
 Potential additions to this repository may include:
 
-1. **Test Framework**: Add a specific E2E testing framework (e.g., Playwright, Cypress, Selenium)
-2. **Sample Tests**: Include example E2E test cases
-3. **Test Data**: Add fixtures or test data as needed
-4. **Configuration**: Add framework-specific configuration files
-5. **Documentation**: Expand documentation as features are added
+1. **CI/CD Workflow**: Add GitHub Actions workflow for automated testing (requires `workflow` scope)
+2. **Test Framework**: Add a specific E2E testing framework (e.g., Playwright, Cypress, Selenium)
+3. **Sample Tests**: Include example E2E test cases
+4. **Test Data**: Add fixtures or test data as needed
+5. **Configuration**: Add framework-specific configuration files
+6. **Documentation**: Expand documentation as features are added
 
 ## Maintenance
 
