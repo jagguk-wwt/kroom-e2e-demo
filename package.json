@@ -1,0 +1,27 @@
+{
+  "name": "kroom-e2e-demo",
+  "version": "1.0.0",
+  "description": "Scratch repo for Kroom E2E testing",
+  "main": "dist/retry.js",
+  "types": "dist/retry.d.ts",
+  "scripts": {
+    "test": "jest",
+    "build": "tsc",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "retry",
+    "exponential-backoff",
+    "async",
+    "typescript"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/jest": "^29.5.0",
+    "@types/node": "^20.0.0",
+    "jest": "^29.5.0",
+    "ts-jest": "^29.1.0",
+    "typescript": "^5.0.0"
+  }
+}
