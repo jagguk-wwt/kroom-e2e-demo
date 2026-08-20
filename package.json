@@ -1,0 +1,21 @@
+{
+  "name": "kroom-e2e-demo",
+  "version": "1.0.0",
+  "description": "Scratch repo for Kroom E2E testing with Redis caching",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js"
+  },
+  "keywords": ["redis", "caching", "api"],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.18.2",
+    "redis": "^4.6.7",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  }
+}
